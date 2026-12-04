@@ -13,7 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 /* VOICE everyday learning, warm and quick; progress you can see
    IDEA a box of index cards (systeemkaartjes) with a coloured strip per language
@@ -165,6 +165,41 @@ summary{font-weight:700;cursor:pointer;min-height:28px}
 @media(prefers-reduced-motion:reduce){.coach .fig,.coach.happy .fig,.coach.cheer .fig,.boom span,.boom i,.opt.w,.pop{animation:none!important}}
 @media(max-width:600px){.brand{font-size:26px}.who{padding:6px 12px}.card{min-height:220px}.lines{padding:34px 14px 18px;gap:6px}.deck.fun .lines,.deck.calm .lines{padding-bottom:70px}.word{font-size:clamp(28px,8vw,40px)}.ans{font-size:26px}.spk{min-height:36px;padding:4px 12px}.th{font-size:14px}.opt{font-size:16px;min-height:58px}.stats b{font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Strakke stijl: volwassen en rustig. Standaard voor Engels en Frans. */
+:root[data-style=strak]{--acc:#2f4f9e;--on:#fff;--acc-ink:light-dark(#2f4f9e,#9fb4ec)}
+:root[data-style=strak][data-lang=de]{--acc:#8a6500;--on:#fff;--acc-ink:light-dark(#7a5900,#e3c06a)}
+:root[data-style=strak][data-lang=fr]{--acc:#a8322c;--on:#fff;--acc-ink:light-dark(#a8322c,#f0a29c)}
+[data-style=strak] body{font-family:Inter,system-ui,sans-serif;font-size:16px}
+[data-style=strak] .brand,[data-style=strak] .word,[data-style=strak] .ans,[data-style=strak] .opt,[data-style=strak] .big,[data-style=strak] h2,[data-style=strak] .fb,[data-style=strak] .stats b{font-family:Inter,system-ui,sans-serif;letter-spacing:-.015em}
+[data-style=strak] .brand{font-size:22px;font-weight:600;display:flex;align-items:center;gap:10px}
+[data-style=strak] .brand::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}
+[data-style=strak] .top{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
+[data-style=strak] .who{border:1px solid var(--line);font-weight:500;font-size:15px;min-height:40px}
+[data-style=strak] .tabs{margin-top:6px}
+[data-style=strak] .tabs button{color:var(--mut);opacity:1;font-weight:500;border-radius:0;padding:10px 4px;margin-right:18px}
+[data-style=strak] .tabs button[aria-selected=true]{background:transparent;color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+[data-style=strak] .deck{padding:0}
+[data-style=strak] .deck::before,[data-style=strak] .deck::after,[data-style=strak] .coach,[data-style=strak] .bubble{display:none}
+[data-style=strak] .lvl{background:transparent;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+[data-style=strak] .lvl b.n{width:40px;height:40px;font:600 18px/1 Inter,sans-serif;border-width:2px}
+[data-style=strak] .combo{background:transparent;color:var(--acc-ink);border:1px solid currentColor;font-weight:500;font-size:13px}
+[data-style=strak] .toast{font:600 17px/1.3 Inter,sans-serif;border-radius:12px}
+[data-style=strak] .opt.r{animation:pop .3s ease-out}
+[data-style=strak] .card{border-radius:12px;border-width:1px;box-shadow:none;min-height:220px}
+[data-style=strak] .card::before{height:3px}
+[data-style=strak] .lines{background:none;padding-bottom:26px!important}
+[data-style=strak] .word{font-weight:600;font-size:clamp(28px,5vw,42px)}
+[data-style=strak] .ans{font-weight:600;font-size:clamp(22px,3.6vw,30px)}
+[data-style=strak] .opt{border-width:1px;border-radius:10px;font-weight:500;font-size:17px;min-height:56px}
+[data-style=strak] .opt:hover:not(:disabled){border-color:var(--ink)}
+[data-style=strak] .btn{border-width:1px;border-radius:10px;font-weight:600;font-size:16px;min-height:50px}
+[data-style=strak] .big{font-weight:600;font-size:clamp(36px,5vw,48px)}
+[data-style=strak] .big small{font-size:17px;font-weight:400}
+[data-style=strak] .stats div{border-radius:10px}
+[data-style=strak] .stats b{font-weight:600;font-size:22px}
+[data-style=strak] .meter{height:4px}
+[data-style=strak] .lvl .meter{background:var(--soft);height:6px}
+[data-style=strak] .fb{font-size:16px;font-weight:600}
 </style>
 </head>
 <body>
@@ -240,13 +275,15 @@ const COACH=`<svg viewBox="0 0 120 160" aria-hidden="true"><ellipse cx="60" cy="
 </g></svg>`;
 const CHEER_OK=['Duimpje omhoog!','Yes, goed zo!','Top gedaan!','Jij rockt!','Precies goed!','Wat een ster!','Lekker bezig!','Die zit erin!'];
 const CHEER_BAD=['Bijna! Je komt er wel.','Geeft niks, zo leer je juist.','Volgende keer heb je hem!','Kom op, jij kan dit!','Even onthouden, dan zit hij erin.','Fouten maken hoort erbij!'];
-const LEVELS=['Fan','Zanger onder de douche','Straatmuzikant','Talent','Opkomende ster','In de hitlijst','Gouden plaat','Platina plaat','Wereldtour','Legende'];
+const LEVELS=['Starter','Op weg','Basis','Gevorderde beginner','Op dreef','Zelfverzekerd','Gevorderd','Sterk','Expert','Meester'];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let mood='',moodMsg='',moodUntil=0,moodT,combo=0,actx=null;
-const fxMode=()=>P().set.fx||(P().lang==='de'?'vol':'rustig');
-const soundOn=()=>P().set.snd!==undefined?P().set.snd:fxMode()==='vol';
+const styleOf=()=>'strak';
+const fxMode=()=>'stil';
+const soundOn=()=>P().set.snd===true;
+const tone0=null;
 function tone(notes){
-  if(!soundOn())return;
+  if(!soundOn())return;if(styleOf()==='strak')notes=notes.map(([f,t,d])=>[f,t,d*.6]);
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t0=actx.currentTime;
     notes.forEach(([f,t,d],i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t0+t);g.gain.linearRampToValueAtTime(.16,t0+t+.02);g.gain.exponentialRampToValueAtTime(.001,t0+t+d);o.connect(g).connect(actx.destination);o.start(t0+t);o.stop(t0+t+d+.05)})}catch(e){}
 }
@@ -273,7 +310,7 @@ function react(ok,known){
   moodT=setTimeout(()=>{const c=document.querySelector('.coach'),b=document.querySelector('.bubble');if(c)c.classList.remove('happy','cheer');if(b)b.classList.remove('on')},2250);
   const td=p.days[today()]||0;if(ok&&td===GOAL){setTimeout(()=>{toast('Dagdoel gehaald!',`${GOAL} keer geoefend vandaag`);tone(SND.level);burst(60,true)},500)}
 }
-function addXp(n){const p=P(),before=lvlOf(p.xp);p.xp=(p.xp||0)+n;const after=lvlOf(p.xp);if(after>before&&fxMode()!=='uit'){setTimeout(()=>{toast(`Level ${after}: ${LEVELS[after-1]}!`,`${p.set.coach||'Nova'} is trots op je`);tone(SND.level);burst(70,true)},350)}}
+function addXp(n){const p=P(),before=lvlOf(p.xp);p.xp=(p.xp||0)+n;const after=lvlOf(p.xp);if(after>before&&fxMode()!=='uit'){setTimeout(()=>{toast(`Level ${after}: ${LEVELS[after-1]}`,'Mooi zo, ga zo door');tone(SND.level);burst(70,true)},350)}}
 
 /* ---------- opslag ---------- */
 let S;
@@ -368,7 +405,7 @@ function promptAnswer(){
 function speakBtn(text,lang){return lang==='nl'?'':`<button class="spk" type="button" data-say="${esc(text)}" data-lang="${lang}">${SPK}Luister</button>`}
 function render(){
   const p=P();if(!p)return;
-  document.documentElement.dataset.lang=p.lang;
+  document.documentElement.dataset.lang=p.lang;document.documentElement.dataset.style=styleOf();
   document.querySelector('meta[name=theme-color]').content=LANG[p.lang].c;
   $('#who').textContent=`${p.name} · ${LANG[p.lang].n}`;
   for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-selected',b.dataset.m===p.set.mode);
@@ -412,7 +449,7 @@ function frame(body,pct,done){
   return `<div class="meter" role="progressbar" aria-label="Voortgang ronde" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><div class="deck ${fxClass()}"><div class="card"><div class="lines"><div class="meta"><span>${esc(themeName(cur.t))}</span><span>${done+1} / ${round.n}${combo>=2?`<span class="combo">${combo} op rij</span>`:''}</span></div>${body}</div></div>${coachHtml()}</div>`;
 }
 const fxClass=()=>fxMode()==='vol'?'fun':fxMode()==='rustig'?'calm':'off';
-function coachHtml(){if(fxMode()==='uit')return '';const on=mood&&Date.now()<moodUntil;return `<div class="bubble ${on?'on':''}" aria-live="polite">${on?esc(moodMsg):''}</div><div class="coach ${on?mood:''}">${COACH}</div>`}
+function coachHtml(){if(styleOf()==='strak')return '';const on=mood&&Date.now()<moodUntil;return `<div class="bubble ${on?'on':''}" aria-live="polite">${on?esc(moodMsg):''}</div><div class="coach ${on?mood:''}">${COACH}</div>`}
 function endView(){
   const p=P(),pl=pool(),left=pl.filter(w=>!card(w)).length;
   if(!round.n)return `<div class="deck"><div class="card"><div class="lines empty"><div class="word long">Alles van dit onderwerp is bijgewerkt</div><p class="note">Kies een ander onderwerp om verder te gaan.</p></div></div></div>`;
@@ -433,13 +470,11 @@ function renderSide(){
   <div class="legend"><span><i style="background:var(--acc)"></i>beheerst</span><span><i style="background:color-mix(in srgb,var(--acc) 35%,transparent)"></i>aan het leren (${learning})</span></div>
   ${row('all','Alles door elkaar',all)}${row('woorden','Alleen woorden',all.filter(w=>!w.t.startsWith('zin')))}${row('zinnen','Alleen zinnen',all.filter(w=>w.t.startsWith('zin')))}
   <div style="height:10px"></div>${themes.map(k=>row(k,themeName(k),all.filter(w=>w.t===k))).join('')}
-  <div class="set"><label>Feest-effecten<select id="fx"><option value="vol">Vol: confetti, geluid en coach</option><option value="rustig">Rustig: alleen de coach</option><option value="uit">Uit</option></select></label>
-  <label>Geluid<select id="snd"><option value="1">Aan</option><option value="0">Uit</option></select></label>
-  <label>Naam van je coach<input type="text" id="coach" maxlength="20" value="${esc(p.set.coach||'Nova')}"></label></div>
+  <div class="set"><label>Geluidjes<select id="snd"><option value="1">Aan</option><option value="0">Uit</option></select></label></div>
   <p class="note">Beheerst betekent: drie keer goed op verschillende dagen, of "Ken ik al". Bekende woorden komen steeds later terug: na 1, 3, 7, 21 en 60 dagen.</p>`;
   syncSideControls();
 }
-function syncSideControls(){const p=P(),f=$('#fx'),s=$('#snd');if(f)f.value=fxMode();if(s)s.value=soundOn()?'1':'0'}
+function syncSideControls(){const p=P(),f=$('#fx'),s=$('#snd'),st=$('#style');if(f)f.value=fxMode();if(s)s.value=soundOn()?'1':'0';if(st)st.value=styleOf()}
 function listView(){
   const p=P(),L=p.lang,c=p.set.cat,list=pool();
   const lv=w=>{const l=level(w);return l<0?['','nieuw']:l<3?['l1','aan het leren']:['l3','beheerst']};
@@ -508,6 +543,7 @@ document.addEventListener('change',e=>{
   if(e.target.id==='lvl'){p.set.lvl=e.target.value;save();startRound()}
   if(e.target.id==='tempo'){p.set.tempo=e.target.value;save();startRound()}
   if(e.target.id==='fx'){p.set.fx=e.target.value;save();renderStage()}
+  if(e.target.id==='style'){p.set.style=e.target.value;save();render()}
   if(e.target.id==='snd'){p.set.snd=e.target.value==='1';save();if(p.set.snd)tone(SND.ok)}
   if(e.target.id==='coach'){p.set.coach=e.target.value.trim()||'Nova';save()}
 });
