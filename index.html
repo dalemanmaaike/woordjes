@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Woordjes</title>
+<meta name="theme-color" content="#2346c8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Woordjes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* VOICE everyday learning, warm and quick; progress you can see
+   IDEA a box of index cards (systeemkaartjes) with a coloured strip per language
+   PICTURE the big ruled card in play; beside it a row of theme bars filling up
+   COLOUR white ground; language colour as full-width header field: English blue, German gold, French red
+   TYPE Outfit 700 for words and titles + Atkinson Hyperlegible for text (made for readability)
+   LAYOUT laptop: header band, card left (wide), progress right; phone: header, card, buttons, progress below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--ink:light-dark(#16181d,#eceef3);--mut:light-dark(#5b6170,#a0a6b3);--line:light-dark(#e2e4ea,#2b2f38);--card:light-dark(#ffffff,#1a1d24);--soft:light-dark(#f3f4f7,#1d2028);--ok:light-dark(#137a3e,#5fd38d);--bad:light-dark(#c2261d,#ff8a80);--acc:#2346c8;--on:#fff;--acc-ink:light-dark(#2346c8,#8ea6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-lang=de]{--acc:#e3a500;--on:#1d1600;--acc-ink:light-dark(#8a6400,#ffd257)}
+:root[data-lang=fr]{--acc:#d9332b;--on:#fff;--acc-ink:light-dark(#c0271f,#ff8f86)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc-ink);outline-offset:2px}
+.pad{padding-left:max(16px,4vw,env(safe-area-inset-left));padding-right:max(16px,4vw,env(safe-area-inset-right))}
+.top{background:var(--acc);color:var(--on);padding-top:max(14px,env(safe-area-inset-top));padding-bottom:0;transition:background .3s}
+.row1{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.brand{font:700 30px/1.05 Outfit,sans-serif;letter-spacing:-.02em;margin:0;flex:1}
+.who{display:flex;align-items:center;gap:8px;border:2px solid currentColor;background:transparent;border-radius:999px;padding:7px 14px;min-height:44px;font-weight:700}
+.tabs{display:flex;gap:4px;max-width:1240px;margin:12px auto 0;overflow-x:auto}
+.tabs button{flex:none;border:0;background:transparent;color:var(--on);padding:10px 16px 12px;border-radius:12px 12px 0 0;font-weight:700;min-height:44px;opacity:.85}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:28px;padding-top:20px;padding-bottom:max(40px,env(safe-area-inset-bottom))}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.bar label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);flex:1 1 150px}
+select,input[type=text],textarea{font-size:16px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
+.meter{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin:0 0 12px}
+.meter i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .3s}
+.deck{position:relative;padding:0 6px 10px}
+.deck::before,.deck::after{content:"";position:absolute;inset:10px 0 0;border-radius:18px;background:var(--card);border:1.5px solid var(--line);transform:rotate(-1.6deg);z-index:0}
+.deck::after{transform:rotate(1.1deg);inset:6px 3px 4px}
+.card{position:relative;z-index:1;background:var(--card);border:1.5px solid var(--line);border-radius:18px;min-height:330px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 2px 0 var(--line)}
+.card::before{content:"";height:14px;background:var(--acc);flex:none}
+.lines{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;padding:22px 20px 26px;background:repeating-linear-gradient(to bottom,transparent 0 35px,color-mix(in srgb,var(--acc) 16%,transparent) 35px 36px);position:relative}
+.meta{position:absolute;top:10px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.lab{font-size:14px;color:var(--mut)}
+.word{font:700 clamp(30px,6.4vw,54px)/1.08 Outfit,sans-serif;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+.word.long{font-size:clamp(24px,4.4vw,36px)}
+.ans{font:700 clamp(24px,4.6vw,38px)/1.12 Outfit,sans-serif;color:var(--acc-ink);text-wrap:balance;overflow-wrap:anywhere}
+.alt,.tip{font-size:15px;color:var(--mut)}
+.tip b{color:var(--ink)}
+.spk{border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:6px 14px;display:inline-flex;gap:6px;align-items:center;font-size:15px}
+.spk svg{width:18px;height:18px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.btn{border:2px solid var(--line);background:var(--card);border-radius:14px;min-height:54px;padding:10px 14px;font-weight:700;font-size:17px}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.btn.good{border-color:var(--ok);color:var(--ok)}
+.btn.no{border-color:var(--bad);color:var(--bad)}
+.btn small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:14px;min-height:64px;padding:10px;font:700 18px/1.2 Outfit,sans-serif;text-align:center}
+.opt.r{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opt.w{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.typ{display:flex;gap:8px;margin-top:16px}
+.typ input{flex:1;font-size:18px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.keys button{min-width:44px;min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;font-size:18px}
+.fb{font-weight:700;font-size:18px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.side h2,.panel h2{font:700 22px/1.1 Outfit,sans-serif;margin:0 0 6px}
+.big{font:700 clamp(44px,7vw,64px)/1 Outfit,sans-serif;letter-spacing:-.02em;color:var(--acc-ink)}
+.big small{font-size:20px;color:var(--mut);font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+.stats div{background:var(--soft);border-radius:12px;padding:10px}
+.stats b{display:block;font:700 24px/1.1 Outfit,sans-serif}
+.stats span{font-size:13px;color:var(--mut)}
+.th{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;border:0;background:transparent;text-align:left;padding:7px 4px;border-radius:8px;font-size:15px}
+.th:hover{background:var(--soft)}
+.th.on{background:var(--soft);font-weight:700}
+.th em{font-style:normal;color:var(--mut);font-size:13px;white-space:nowrap}
+.th .m2{grid-column:1/-1;height:7px;background:var(--soft);border-radius:9px;overflow:hidden;display:flex}
+.th.on .m2{background:var(--card)}
+.m2 i{display:block;height:100%}
+.m2 .a{background:var(--acc)}.m2 .b{background:color-mix(in srgb,var(--acc) 35%,transparent)}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mut);margin:4px 0 8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.note{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:700}
+td.lv{white-space:nowrap;font-size:13px;color:var(--mut)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--soft);border:1.5px solid var(--line);margin-right:5px;vertical-align:-1px}
+.dot.l1{background:color-mix(in srgb,var(--acc) 35%,transparent);border-color:transparent}
+.dot.l3{background:var(--acc);border-color:transparent}
+.mini{border:0;background:transparent;min-width:40px;min-height:40px;border-radius:8px}
+.mini svg{width:18px;height:18px}
+details{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:16px;background:var(--card)}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-start;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 16px 20px;z-index:10;overflow-y:auto}
+.ov.show{display:flex}
+.panel{background:var(--bg);border-radius:18px;max-width:520px;width:100%;padding:20px}
+.prof{display:flex;align-items:center;gap:12px;width:100%;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px;text-align:left;min-height:60px}
+.prof .sw{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;font:700 14px Outfit,sans-serif;color:#fff}
+.prof b{display:block}.prof span{font-size:14px;color:var(--mut)}
+.prof.cur{border-color:var(--acc)}
+.langs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.langs button{border:2px solid var(--line);background:var(--card);border-radius:12px;min-height:48px;font-weight:700}
+.langs button[aria-pressed=true]{border-color:var(--ink)}
+.empty{padding:30px 10px;text-align:center}
+.sync{font-size:13px;color:var(--mut);margin-top:16px}
+.deck.fun .lines,.deck.calm .lines{padding-bottom:92px}
+.setd{border:0;padding:0;margin:0 0 6px;background:transparent}
+.setd summary{font-size:14px;color:var(--mut);font-weight:400;min-height:36px;display:flex;align-items:center;gap:6px}
+.setd summary b{color:var(--ink)}
+@media(min-width:601px){.setd summary{display:none}}
+.coach{position:absolute;right:-4px;bottom:-14px;width:104px;z-index:3;pointer-events:none}
+.coach svg{width:100%;height:auto;display:block;overflow:visible}
+.deck.calm .coach{width:76px}
+.deck.calm .bubble{display:none}
+.bubble{position:absolute;right:104px;bottom:34px;z-index:4;background:var(--ink);color:var(--bg);font:700 15px/1.25 Outfit,sans-serif;padding:8px 12px;border-radius:14px 14px 4px 14px;max-width:210px;opacity:0;transform:translateY(6px) scale(.9);transition:.25s}
+.bubble.on{opacity:1;transform:none}
+.coach .th-up,.coach .eyes-h,.coach .mouth-h,.coach .spark,.coach .arm-o,.coach .mouth-s{display:none}
+.coach.happy .th-up,.coach.happy .eyes-h,.coach.happy .mouth-h,.coach.happy .spark{display:inline}
+.coach.happy .arm-d,.coach.happy .eyes-n,.coach.happy .mouth-n{display:none}
+.coach.cheer .arm-o,.coach.cheer .mouth-s{display:inline}
+.coach.cheer .arm-d,.coach.cheer .mouth-n{display:none}
+.coach .fig{transform-origin:60px 150px;animation:bob 3s ease-in-out infinite}
+.coach.happy .fig{animation:jump .7s cubic-bezier(.3,1.6,.5,1) 2}
+.coach.cheer .fig{animation:nod .6s ease-in-out 2}
+.coach.happy .spark{animation:twinkle .9s ease-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes jump{0%{transform:translateY(0) scale(1,1)}25%{transform:translateY(2px) scale(1.06,.92)}55%{transform:translateY(-22px) rotate(-4deg)}100%{transform:none}}
+@keyframes nod{30%{transform:rotate(-5deg)}70%{transform:rotate(4deg)}}
+@keyframes twinkle{0%{opacity:0;transform:scale(.4)}40%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+.combo{display:inline-block;margin-left:6px;background:var(--acc);color:var(--on);border-radius:999px;padding:1px 9px;font-weight:700}
+.boom{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.boom span{position:absolute;top:var(--y);left:var(--x);font:700 var(--s)/1 Outfit,sans-serif;color:var(--c);animation:fly var(--d) cubic-bezier(.2,.7,.3,1) forwards}
+.boom i{position:absolute;top:var(--y);left:var(--x);width:9px;height:14px;background:var(--c);border-radius:2px;animation:fly var(--d) cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes fly{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.toast{position:fixed;left:50%;top:max(18px,env(safe-area-inset-top));transform:translate(-50%,-140%);background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 20px;font:700 20px/1.2 Outfit,sans-serif;z-index:30;transition:transform .4s cubic-bezier(.3,1.5,.5,1);text-align:center;max-width:calc(100% - 32px)}
+.toast small{display:block;font:400 14px "Atkinson Hyperlegible",sans-serif;opacity:.8}
+.toast.on{transform:translate(-50%,0)}
+.lvl{background:var(--soft);border-radius:14px;padding:12px 14px;margin:0 0 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center}
+.lvl b.n{grid-row:span 2;font:700 34px/1 Outfit,sans-serif;color:var(--acc-ink);width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--acc)}
+.lvl .meter{margin:0;background:var(--card)}
+.set{display:grid;gap:8px;margin-top:16px}
+.set label{display:flex;flex-direction:column;font-size:13px;color:var(--mut)}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{40%{transform:scale(1.06)}}
+.opt.w{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(max-width:600px){.coach{width:84px;bottom:-10px}.deck.calm .coach{width:64px}.bubble{right:86px;bottom:30px;font-size:14px;max-width:190px}.tabs button{padding:10px 13px 12px}.top{padding-bottom:0}.row1{gap:8px}}
+@media(prefers-reduced-motion:reduce){.coach .fig,.coach.happy .fig,.coach.cheer .fig,.boom span,.boom i,.opt.w,.pop{animation:none!important}}
+@media(max-width:600px){.brand{font-size:26px}.who{padding:6px 12px}.card{min-height:290px}.th{font-size:14px}.opt{font-size:16px;min-height:58px}.stats b{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top pad">
+  <div class="row1">
+    <h1 class="brand">Woordjes</h1>
+    <button class="who" id="who" type="button" aria-label="Wissel van profiel">Profiel kiezen</button>
+  </div>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-m="kaart" aria-selected="true">Kaartjes</button>
+    <button role="tab" data-m="kies" aria-selected="false">Kiezen</button>
+    <button role="tab" data-m="typ" aria-selected="false">Typen</button>
+    <button role="tab" data-m="lijst" aria-selected="false">Lijst</button>
+  </nav>
+</header>
+<main class="wrap pad">
+  <section aria-label="Oefenen">
+    <details class="setd" id="setd" open><summary id="sets">Onderwerp, richting en tempo</summary><div class="bar">
+      <label>Onderwerp<select id="cat"></select></label>
+      <label>Richting<select id="dir"><option value="mix">Door elkaar</option><option value="to">Nederlands → taal</option><option value="from">Taal → Nederlands</option></select></label>
+      <label>Tempo<select id="tempo"><option value="5">Rustig: 5 nieuwe per ronde</option><option value="10">Normaal: 10 nieuwe</option><option value="20">Snel: 20 nieuwe</option></select></label>
+    </div></details>
+    <div id="stage"></div>
+  </section>
+  <aside class="side" id="side" aria-label="Voortgang"></aside>
+</main>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovt"><div class="panel" id="panel"></div></div>
+<script>window.WD=[];</script>
+<script src="woorden1.js"></script>
+<script src="woorden2.js"></script>
+<script src="woorden3.js"></script>
+<script>
+{
+const THEMES={groet:'Begroeten en beleefd',getal:'Getallen',tijd:'Tijd en kalender',mens:'Mensen en familie',lijf:'Lichaam en gezondheid',eten:'Eten en drinken',kleur:'Kleuren en kleding',huis:'Huis en wonen',stad:'Stad, reizen en natuur',werk:'School, werk en geld',vrij:'Vrije tijd en weer',werkw:'Werkwoorden',bijv:'Eigenschappen',klein:'Kleine woorden (signaalwoorden)','zin-kennis':'Zinnen: kennismaken','zin-hulp':'Zinnen: hulp vragen','zin-eten':'Zinnen: restaurant','zin-winkel':'Zinnen: winkelen','zin-weg':'Zinnen: onderweg','zin-praat':'Zinnen: gesprek voeren'};
+const LANG={en:{n:'Engels',c:'#2346c8',tts:'en',sp:'en-GB'},de:{n:'Duits',c:'#c48e00',tts:'de',sp:'de-DE'},fr:{n:'Frans',c:'#d9332b',tts:'fr',sp:'fr-FR'}};
+const KEYS={de:['ä','ö','ü','ß'],fr:['é','è','ê','à','â','ç','ô','î','û','ù','ë','œ']};
+const INT=[0,1,3,7,21,60];
+const GOAL=20,KEY='woordjes-v2';
+const WORDS=[];
+for(const block of WD)for(const l of block.trim().split('\n')){const p=l.split('|');if(p.length<5)continue;WORDS.push({id:'w'+WORDS.length,t:p[0],nl:p[1].split('/'),en:p[2].split('/'),de:p[3].split('/'),fr:p[4].split('/'),g:p[5]||''})}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date());
+const inDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+/* ---------- coach: een eigen popster-figuurtje ---------- */
+const SK='#f2c6a0';
+const COACH=`<svg viewBox="0 0 120 160" aria-hidden="true"><ellipse cx="60" cy="155" rx="30" ry="4" fill="currentColor" opacity=".15"/>
+<g class="fig">
+<g class="spark" fill="#ffc928"><path d="M14 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M104 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M100 64l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/><text x="8" y="100" font-size="18" font-family="serif" fill="#ffc928">♪</text></g>
+<rect x="45" y="118" width="12" height="32" rx="5" fill="#2b2f3a"/><rect x="63" y="118" width="12" height="32" rx="5" fill="#2b2f3a"/>
+<ellipse cx="50" cy="151" rx="10" ry="5" fill="#f4f4f4" stroke="#2b2f3a" stroke-width="2"/><ellipse cx="70" cy="151" rx="10" ry="5" fill="#f4f4f4" stroke="#2b2f3a" stroke-width="2"/>
+<rect x="34" y="80" width="52" height="46" rx="16" fill="var(--acc)"/>
+<path d="M60 92l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff" opacity=".9"/>
+<rect x="54" y="72" width="12" height="12" rx="4" fill="${SK}"/>
+<g class="arm-d"><path d="M38 90 L30 116" stroke="${SK}" stroke-width="9" stroke-linecap="round"/><circle cx="29" cy="119" r="6" fill="${SK}"/></g>
+<g class="th-up"><path d="M38 90 L20 72" stroke="${SK}" stroke-width="9" stroke-linecap="round"/><rect x="11" y="60" width="16" height="15" rx="6" fill="${SK}" stroke="#d59f78" stroke-width="1.5"/><rect x="13.5" y="45" width="7" height="18" rx="3.5" fill="${SK}" stroke="#d59f78" stroke-width="1.5"/></g>
+<g class="arm-o"><path d="M38 90 L22 76" stroke="${SK}" stroke-width="9" stroke-linecap="round"/><circle cx="20" cy="72" r="7.5" fill="${SK}" stroke="#d59f78" stroke-width="1.5"/></g>
+<path d="M82 90 L96 100 L90 80" stroke="${SK}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="87" y="66" width="6" height="16" rx="3" fill="#3a3f4b"/><circle cx="90" cy="64" r="7" fill="#5d6472"/><circle cx="88" cy="62" r="2.5" fill="#9aa2b1"/><circle cx="90" cy="79" r="5" fill="${SK}"/>
+<circle cx="33" cy="54" r="5" fill="${SK}"/><circle cx="87" cy="54" r="5" fill="${SK}"/>
+<circle cx="60" cy="50" r="27" fill="${SK}"/>
+<path d="M32 50 C28 24 50 14 66 19 C82 14 94 30 88 48 C84 38 76 32 66 35 C58 28 45 33 40 41 C37 45 34 48 32 50Z" fill="#5a3a26"/>
+<path d="M58 21 C64 8 80 10 78 22 C74 16 66 16 58 21Z" fill="#5a3a26"/>
+<g class="eyes-n" fill="#1f2128"><circle cx="50" cy="54" r="3.2"/><circle cx="70" cy="54" r="3.2"/></g>
+<path class="eyes-h" d="M45.5 55.5 q4.5 -6 9 0 M65.5 55.5 q4.5 -6 9 0" stroke="#1f2128" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<circle cx="44" cy="63" r="4" fill="#f29b8c" opacity=".55"/><circle cx="76" cy="63" r="4" fill="#f29b8c" opacity=".55"/>
+<path class="mouth-n" d="M53 65 q7 6 14 0" stroke="#7a2a2a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path class="mouth-h" d="M50 63 q10 14 20 0 z" fill="#7a2a2a"/>
+<path class="mouth-s" d="M54 66 q6 3.5 12 0" stroke="#7a2a2a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+</g></svg>`;
+const CHEER_OK=['Duimpje omhoog!','Yes, goed zo!','Top gedaan!','Jij rockt!','Precies goed!','Wat een ster!','Lekker bezig!','Die zit erin!'];
+const CHEER_BAD=['Bijna! Je komt er wel.','Geeft niks, zo leer je juist.','Volgende keer heb je hem!','Kom op, jij kan dit!','Even onthouden, dan zit hij erin.','Fouten maken hoort erbij!'];
+const LEVELS=['Fan','Zanger onder de douche','Straatmuzikant','Talent','Opkomende ster','In de hitlijst','Gouden plaat','Platina plaat','Wereldtour','Legende'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let mood='',moodMsg='',moodUntil=0,moodT,combo=0,actx=null;
+const fxMode=()=>P().set.fx||(P().lang==='de'?'vol':'rustig');
+const soundOn=()=>P().set.snd!==undefined?P().set.snd:fxMode()==='vol';
+function tone(notes){
+  if(!soundOn())return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t0=actx.currentTime;
+    notes.forEach(([f,t,d],i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t0+t);g.gain.linearRampToValueAtTime(.16,t0+t+.02);g.gain.exponentialRampToValueAtTime(.001,t0+t+d);o.connect(g).connect(actx.destination);o.start(t0+t);o.stop(t0+t+d+.05)})}catch(e){}
+}
+const SND={ok:[[659,0,.15],[988,.09,.3]],bad:[[330,0,.18],[262,.12,.3]],level:[[523,0,.15],[659,.12,.15],[784,.24,.15],[1047,.36,.5]],round:[[784,0,.12],[988,.1,.12],[1175,.2,.4]]};
+function burst(n,big){
+  if(fxMode()!=='vol'||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const box=document.createElement('div');box.className='boom';
+  const r=(document.querySelector('.card')||document.body).getBoundingClientRect();
+  const cx=big?innerWidth/2:r.left+r.width/2,cy=big?innerHeight*.35:r.top+r.height*.45;
+  const cols=['#ffc928','#ff5d73','#4f7cff','#35c27a',getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#e3a500'];
+  let h='';
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=(big?220:140)+Math.random()*(big?260:120);const v=`--x:${cx}px;--y:${cy}px;--dx:${Math.cos(a)*sp}px;--dy:${Math.sin(a)*sp+80}px;--r:${Math.random()*540-270}deg;--d:${.9+Math.random()*.7}s;--c:${pick(cols)};--s:${18+Math.random()*16}px`;h+=Math.random()<.35?`<span style="${v}">${pick(['♪','♫','★'])}</span>`:`<i style="${v}"></i>`}
+  box.innerHTML=h;document.body.appendChild(box);setTimeout(()=>box.remove(),1800);
+}
+let toastT;
+function toast(title,sub){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.innerHTML=`${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}`;requestAnimationFrame(()=>t.classList.add('on'));clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+const lvlOf=xp=>Math.min(LEVELS.length,Math.floor((xp||0)/150)+1);
+function react(ok,known){
+  const p=P();
+  if(fxMode()==='uit'){mood='';return}
+  if(ok){combo++;mood='happy';moodMsg=known?'Die kende je al. Top!':combo>=3&&combo%3===0?`${combo} op rij! Je bent on fire!`:pick(CHEER_OK);tone(SND.ok);burst(combo>=5?40:22)}
+  else{combo=0;mood='cheer';moodMsg=pick(CHEER_BAD);tone(SND.bad)}
+  moodUntil=Date.now()+2200;clearTimeout(moodT);
+  moodT=setTimeout(()=>{const c=document.querySelector('.coach'),b=document.querySelector('.bubble');if(c)c.classList.remove('happy','cheer');if(b)b.classList.remove('on')},2250);
+  const td=p.days[today()]||0;if(ok&&td===GOAL){setTimeout(()=>{toast('Dagdoel gehaald!',`${GOAL} keer geoefend vandaag`);tone(SND.level);burst(60,true)},500)}
+}
+function addXp(n){const p=P(),before=lvlOf(p.xp);p.xp=(p.xp||0)+n;const after=lvlOf(p.xp);if(after>before&&fxMode()!=='uit'){setTimeout(()=>{toast(`Level ${after}: ${LEVELS[after-1]}!`,`${p.set.coach||'Nova'} is trots op je`);tone(SND.level);burst(70,true)},350)}}
+
+/* ---------- opslag ---------- */
+let S;
+function blankProfile(name,lang){return {id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,lang,cards:{},days:{},own:[],set:{mode:'kaart',cat:'all',dir:'mix',tempo:'10'}}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2&&s.profiles)return s}catch(e){}return {v:2,profiles:{},active:null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+S=load();
+const P=()=>S.profiles[S.active];
+
+/* ---------- woorden van dit profiel ---------- */
+function allWords(){const p=P();const own=(p.own||[]).map((o,i)=>({id:'o'+i,t:'eigen:'+o.t,nl:o.nl,[p.lang]:o.x,own:true,g:''}));return WORDS.concat(own)}
+function themeName(t){return t.startsWith('eigen:')?'Eigen lijst: '+t.slice(6):THEMES[t]||t}
+function pool(){const c=P().set.cat;return allWords().filter(w=>c==='all'||w.t===c||(c==='woorden'&&!w.t.startsWith('zin'))||(c==='zinnen'&&w.t.startsWith('zin')))}
+const card=w=>P().cards[w.id];
+const level=w=>{const c=card(w);return !c?-1:c.b};
+const mastered=w=>level(w)>=3;
+
+/* ---------- antwoord nakijken ---------- */
+const ART={en:/^(the|to|a|an)\s+/,de:/^(der|die|das|ein|eine)\s+/,fr:/^(le|la|les|un|une)\s+|^l'\s*/,nl:/^(de|het|een)\s+/};
+const base=s=>s.toLowerCase().replace(/\(.*?\)/g,'').replace(/[’`]/g,"'").replace(/\.\.\.|…/g,'').replace(/[.!?¿¡,;:]/g,'').replace(/\s+/g,' ').trim();
+const flat=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss').replace(/œ/g,'oe');
+const umlaut=s=>s.replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+function check(input,answers,lang){
+  const a=base(input);if(!a)return 'bad';
+  const A=answers.map(base);if(A.includes(a))return 'ok';
+  const sa=x=>x.replace(ART[lang]||/^$/,'');
+  if(A.some(x=>sa(x)===sa(a)))return (lang==='de'||lang==='fr')&&A.some(x=>sa(x)!==x)?'art':'ok';
+  if(A.some(x=>flat(sa(x))===flat(sa(a))||umlaut(sa(x))===sa(a)))return 'acc';
+  return 'bad';
+}
+function gender(lang,w,word){
+  if(w.own)return '';
+  const f=word.split(' ')[0];
+  if(lang==='de'&&!w.t.startsWith('zin'))return {der:'der = mannelijk',die:word.includes('(')||w.t==='mens'&&word==='die Leute'?'die = meervoud':'die = vrouwelijk (of meervoud)',das:'das = onzijdig'}[f]||'';
+  if(lang==='fr'&&!w.t.startsWith('zin')){if(f==='le')return 'le = mannelijk';if(f==='la')return 'la = vrouwelijk';if(f==='les')return 'les = meervoud';if(word.startsWith("l'"))return {m:"l' = mannelijk (le)",v:"l' = vrouwelijk (la)"}[w.g]||''}
+  return '';
+}
+
+/* ---------- spreken ---------- */
+let tts=null;
+(async()=>{try{if(window.claude&&window.claude.use)tts=await window.claude.use('tts')}catch(e){}})();
+async function say(text,lang){
+  text=text.replace(/\(.*?\)/g,'').replace(/\.\.\./g,'');
+  if(tts){try{await tts.speak(text,{language:LANG[lang].tts});return}catch(e){}}
+  try{const u=new SpeechSynthesisUtterance(text);u.lang=LANG[lang].sp;u.rate=.9;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').startsWith(LANG[lang].sp.slice(0,2)));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+
+/* ---------- ronde ---------- */
+let Q=[],qi=0,cur=null,state='q',round={ok:0,n:0,newDone:0,known:0},dirNow='to',picked=null,last=null,requeued=new Set();
+function startRound(){
+  const t=today(),p=pool();
+  const due=p.filter(w=>{const c=card(w);return c&&c.due<=t}).sort((a,b)=>card(a).due<card(b).due?-1:1).slice(0,25);
+  const fresh=p.filter(w=>!card(w)).slice(0,+P().set.tempo);
+  Q=shuffle(due.concat(fresh));
+  round={ok:0,n:Q.length,newDone:0,known:0,extra:false};
+  if(!Q.length){const seen=p.filter(w=>card(w));if(seen.length){Q=shuffle(seen.slice()).slice(0,15);round.n=Q.length;round.extra=true}}
+  qi=0;requeued=new Set();next(true);
+}
+function next(first){
+  if(!first)qi++;
+  cur=Q[qi]||null;state='q';picked=null;last=null;
+  if(!cur&&!first&&round.n&&fxMode()!=='uit'){tone(SND.round);burst(80,true);addXp(round.ok>=round.n*.8?30:15);save()}
+  if(cur){const d=P().set.dir;dirNow=d==='mix'?(Math.random()<.5?'to':'from'):d}
+  render();
+}
+function grade(ok,known){
+  const p=P(),w=cur,c=p.cards[w.id];
+  let b;
+  if(known)b=4;
+  else if(!c)b=ok?2:0;
+  else b=ok?Math.min(5,c.b+1):0;
+  const was=c?c.b:-1;
+  if(!round.extra||!ok)p.cards[w.id]={b,due:inDays(INT[b]),ok:(c?c.ok:0)+(ok?1:0),bad:(c?c.bad:0)+(ok?0:1)};
+  if(ok)round.ok++;
+  if(known)round.known++;
+  if(b>=3&&was<3)round.newDone++;
+  const t=today();p.days[t]=(p.days[t]||0)+1;
+  if(!ok&&!requeued.has(w.id)){requeued.add(w.id);Q.push(w);round.n++}
+  addXp(ok?(known?5:10):2);
+  react(ok,known);
+  save();
+}
+
+/* ---------- weergave ---------- */
+function promptAnswer(){
+  const L=P().lang,w=cur;
+  return dirNow==='to'?{q:w.nl,ql:'Nederlands',a:w[L],al:LANG[L].n,alang:L,qlang:'nl'}:{q:w[L],ql:LANG[L].n,a:w.nl,al:'Nederlands',alang:'nl',qlang:L};
+}
+function speakBtn(text,lang){return lang==='nl'?'':`<button class="spk" type="button" data-say="${esc(text)}" data-lang="${lang}">${SPK}Luister</button>`}
+function render(){
+  const p=P();if(!p)return;
+  document.documentElement.dataset.lang=p.lang;
+  document.querySelector('meta[name=theme-color]').content=LANG[p.lang].c;
+  $('#who').textContent=`${p.name} · ${LANG[p.lang].n}`;
+  for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-selected',b.dataset.m===p.set.mode);
+  renderStage();renderSide();syncSideControls();
+}
+function renderStage(){
+  const p=P(),m=p.set.mode,st=$('#stage');
+  $('#setd').style.display=m==='lijst'?'none':'block';{const p2=P();$('#sets').innerHTML=`Instellingen: <b>${esc(themeName(p2.set.cat==='all'?'Alles':p2.set.cat==='woorden'?'Alleen woorden':p2.set.cat==='zinnen'?'Alleen zinnen':p2.set.cat))}</b>`}
+  if(m==='lijst'){st.innerHTML=listView();return}
+  if(!cur){st.innerHTML=endView();return}
+  const pa=promptAnswer(),isNew=!card(cur),lvl=level(cur);
+  const done=Math.min(qi,round.n),pct=round.n?done/round.n*100:0;
+  const qtxt=pa.q[0],long=qtxt.length>22;
+  let body=`<div class="lab">${esc(pa.ql)}</div><div class="word${long?' long':''}">${esc(qtxt)}</div>`;
+  if(pa.qlang!=='nl')body+=speakBtn(qtxt,pa.qlang);
+  const ansHtml=()=>{const g=gender(p.lang,cur,cur[p.lang][0]);return `<div class="lab" style="margin-top:10px">${esc(pa.al)}</div><div class="ans">${esc(pa.a[0])}</div>${pa.a.length>1?`<div class="alt">ook goed: ${esc(pa.a.slice(1).join(', '))}</div>`:''}${g?`<div class="tip">${esc(g)}</div>`:''}${pa.alang!=='nl'?speakBtn(pa.a[0],pa.alang):''}`};
+  let acts='';
+  if(m==='kaart'){
+    if(state==='q')acts=`${isNew?`<button class="btn" data-a="known">Ken ik al<small>komt pas over 3 weken terug</small></button>`:''}<button class="btn main" data-a="show">Laat zien<small>spatiebalk</small></button>`;
+    else{body+=ansHtml();acts=`<button class="btn no" data-a="bad">Nog niet<small>toets 1</small></button><button class="btn good" data-a="ok">Wist ik<small>toets 2</small></button>`}
+  }
+  if(m==='kies'){
+    if(!cur._o||cur._o.d!==dirNow){const L=p.lang,key=dirNow==='to'?L:'nl';const same=shuffle(allWords().filter(w=>w.t===cur.t&&w.id!==cur.id&&w[key]));const any=shuffle(allWords().filter(w=>w.id!==cur.id&&w[key]&&!w.t.startsWith('zin')===!cur.t.startsWith('zin')));const seen=new Set([pa.a[0]]);const o=[pa.a[0]];for(const w of same.concat(any)){const s=w[key][0];if(!seen.has(s)){seen.add(s);o.push(s)}if(o.length===4)break}cur._o={d:dirNow,list:shuffle(o)}}
+    acts='';
+    body+=`</div><div></div>`;
+    const opts=cur._o.list.map((o,i)=>{let cls='';if(state==='a'){if(o===pa.a[0])cls='r';else if(o===picked)cls='w'}return `<button class="opt ${cls}" data-o="${esc(o)}" ${state==='a'?'disabled':''}><span class="lab">${i+1}</span> ${esc(o)}</button>`}).join('');
+    if(state==='a'){body=body.replace('</div><div></div>','');body+=`<div class="fb ${last==='ok'?'ok':'bad'}">${last==='ok'?'Goed zo!':'Helaas'}</div>`+ansHtml()}else body=body.replace('</div><div></div>','');
+    acts=state==='a'?`<div class="opts">${opts}</div><div class="acts"><button class="btn main" data-a="next">Volgende<small>Enter</small></button></div>`:`<div class="opts">${opts}</div>`;
+    st.innerHTML=frame(body,pct,done,isNew,lvl)+acts;return;
+  }
+  if(m==='typ'){
+    if(state==='q'){
+      const keys=pa.alang==='nl'?[]:KEYS[pa.alang]||[];
+      acts=`<form class="typ" id="tf"><input type="text" id="ti" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Typ in het ${esc(pa.al)}" aria-label="Jouw antwoord"><button class="btn main" type="submit">Check</button></form>${keys.length?`<div class="keys">${keys.map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}</div>`:''}<div class="acts"><button class="btn" data-a="giveup">Weet ik niet</button></div>`;
+    }else{
+      const msg={ok:'Goed zo!',art:'Goed, maar let op het lidwoord',acc:'Goed, maar let op de schrijfwijze',bad:'Nog niet goed'}[last];
+      body+=`<div class="fb ${last==='bad'?'bad':'ok'}">${msg}</div>${last==='bad'&&picked?`<div class="alt">Jij typte: ${esc(picked)}</div>`:''}`+ansHtml();
+      acts=`<div class="acts"><button class="btn main" data-a="next">Volgende<small>Enter</small></button></div>`;
+    }
+  }
+  st.innerHTML=frame(body,pct,done,isNew,lvl)+`<div class="acts-wrap">${acts.startsWith('<form')||acts.startsWith('<div')?acts:`<div class="acts">${acts}</div>`}</div>`;
+  if(m==='typ'&&state==='q'){const i=$('#ti');if(i&&matchMedia('(hover:hover)').matches)i.focus()}
+}
+function frame(body,pct,done,isNew,lvl){
+  const tag=isNew?'Nieuw woord':lvl>=3?'Beheerst, even checken':'Herhalen';
+  return `<div class="meter" role="progressbar" aria-label="Voortgang ronde" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><div class="deck ${fxClass()}"><div class="card"><div class="lines"><div class="meta"><span>${esc(themeName(cur.t))}</span><span>${done+1} / ${round.n}${combo>=2?`<span class="combo">${combo} op rij</span>`:''}</span></div><div class="lab" style="margin-top:14px">${tag}</div>${body}</div></div>${coachHtml()}</div>`;
+}
+const fxClass=()=>fxMode()==='vol'?'fun':fxMode()==='rustig'?'calm':'off';
+function coachHtml(){if(fxMode()==='uit')return '';const on=mood&&Date.now()<moodUntil;return `<div class="bubble ${on?'on':''}" aria-live="polite">${on?esc(moodMsg):''}</div><div class="coach ${on?mood:''}">${COACH}</div>`}
+function endView(){
+  const p=P(),pl=pool(),left=pl.filter(w=>!card(w)).length;
+  if(!round.n)return `<div class="deck"><div class="card"><div class="lines empty"><div class="word long">Alles van dit onderwerp is bijgewerkt</div><p class="note">Kies een ander onderwerp om verder te gaan.</p></div></div></div>`;
+  return `<div class="deck"><div class="card"><div class="lines empty"><div class="lab">Ronde klaar</div><div class="word">${round.ok} van ${round.n} goed</div><p class="note">${round.newDone?`${round.newDone} ${round.newDone===1?'woord':'woorden'} erbij in je lijst met beheerste woorden. `:''}${round.known?`${round.known} meteen weggezet als bekend. `:''}${left?`Nog ${left} nieuwe in dit onderwerp.`:'Dit onderwerp heb je helemaal gezien.'}</p></div></div></div><div class="acts"><button class="btn main" data-a="again">Volgende ronde</button></div>`;
+}
+function renderSide(){
+  const p=P(),all=allWords(),t=today();
+  const m=all.filter(mastered).length,learning=all.filter(w=>level(w)>=0&&level(w)<3).length;
+  const due=all.filter(w=>{const c=card(w);return c&&c.due<=t}).length;
+  let streak=0;{const d=new Date();if(!p.days[ymd(d)])d.setDate(d.getDate()-1);while(p.days[ymd(d)]){streak++;d.setDate(d.getDate()-1)}}
+  const td=p.days[t]||0;
+  const themes=[...new Set(all.map(w=>w.t))];
+  const groups=[['all','Alles'],['woorden','Alleen woorden'],['zinnen','Alleen zinnen']];
+  const row=(key,name,list)=>{const n=list.length,a=list.filter(mastered).length,b=list.filter(w=>level(w)>=0&&level(w)<3).length;return `<button class="th ${p.set.cat===key?'on':''}" data-cat="${esc(key)}"><span>${esc(name)}</span><em>${a} / ${n}</em><span class="m2"><i class="a" style="width:${a/n*100}%"></i><i class="b" style="width:${b/n*100}%"></i></span></button>`};
+  const lv=lvlOf(p.xp),xpIn=(p.xp||0)%150;
+  $('#side').innerHTML=`<div class="lvl"><b class="n">${lv}</b><span><b>${esc(LEVELS[lv-1])}</b> · ${p.xp||0} punten</span><div class="meter" aria-label="Op weg naar het volgende level"><i style="width:${lv>=LEVELS.length?100:xpIn/150*100}%"></i></div></div><h2>Jouw ${esc(LANG[p.lang].n)}</h2><div class="big">${m}<small> van ${all.length} beheerst</small></div>
+  <div class="stats"><div><b>${td}</b><span>vandaag geoefend${td>=GOAL?' ✓':` (doel ${GOAL})`}</span></div><div><b>${streak}</b><span>${streak===1?'dag':'dagen'} op rij</span></div><div><b>${due}</b><span>te herhalen</span></div></div>
+  <div class="legend"><span><i style="background:var(--acc)"></i>beheerst</span><span><i style="background:color-mix(in srgb,var(--acc) 35%,transparent)"></i>aan het leren (${learning})</span></div>
+  ${row('all','Alles door elkaar',all)}${row('woorden','Alleen woorden',all.filter(w=>!w.t.startsWith('zin')))}${row('zinnen','Alleen zinnen',all.filter(w=>w.t.startsWith('zin')))}
+  <div style="height:10px"></div>${themes.map(k=>row(k,themeName(k),all.filter(w=>w.t===k))).join('')}
+  <div class="set"><label>Feest-effecten<select id="fx"><option value="vol">Vol: confetti, geluid en coach</option><option value="rustig">Rustig: alleen de coach</option><option value="uit">Uit</option></select></label>
+  <label>Geluid<select id="snd"><option value="1">Aan</option><option value="0">Uit</option></select></label>
+  <label>Naam van je coach<input type="text" id="coach" maxlength="20" value="${esc(p.set.coach||'Nova')}"></label></div>
+  <p class="note">Beheerst betekent: drie keer goed op verschillende dagen, of "Ken ik al". Bekende woorden komen steeds later terug: na 1, 3, 7, 21 en 60 dagen.</p>`;
+  syncSideControls();
+}
+function syncSideControls(){const p=P(),f=$('#fx'),s=$('#snd');if(f)f.value=fxMode();if(s)s.value=soundOn()?'1':'0'}
+function listView(){
+  const p=P(),L=p.lang,c=p.set.cat,list=pool();
+  const lv=w=>{const l=level(w);return l<0?['','nieuw']:l<3?['l1','aan het leren']:['l3','beheerst']};
+  const opts=[['all','Alles'],['woorden','Alleen woorden'],['zinnen','Alleen zinnen'],...[...new Set(allWords().map(w=>w.t))].map(k=>[k,themeName(k)])];
+  return `<div class="bar"><label>Onderwerp<select id="cat2">${opts.map(([k,n])=>`<option value="${esc(k)}" ${k===c?'selected':''}>${esc(n)}</option>`).join('')}</select></label></div>
+  <div class="scroll"><table><thead><tr><th>Nederlands</th><th>${esc(LANG[L].n)}</th><th>Stand</th></tr></thead><tbody>${list.map(w=>{const [cl,tx]=lv(w);return `<tr><td>${esc(w.nl[0])}</td><td>${esc(w[L].join(' / '))} <button class="mini" data-say="${esc(w[L][0])}" data-lang="${L}" aria-label="Luister">${SPK}</button></td><td class="lv"><span class="dot ${cl}"></span>${tx}</td></tr>`}).join('')}</tbody></table></div>
+  <details><summary>Eigen woorden toevoegen, bijvoorbeeld uit je lesboek</summary>
+  <p class="note">Zet op elke regel eerst het ${esc(LANG[L].n)}e woord, dan een =, dan het Nederlands. Bijvoorbeeld: <b>${L==='de'?'der Schrank = de kast':L==='fr'?"l'armoire = de kast":'the cupboard = de kast'}</b>. Varianten scheid je met een /.</p>
+  <label class="note" for="own-t">Naam van de lijst</label><input type="text" id="own-t" placeholder="${L==='de'?'Neue Kontakte hoofdstuk 3':'Hoofdstuk 1'}">
+  <label class="note" for="own-x" style="display:block;margin-top:8px">Woorden</label><textarea id="own-x" rows="7"></textarea>
+  <div class="acts"><button class="btn main" data-a="addown">Toevoegen</button></div><p class="note" id="own-msg"></p></details>
+  <details><summary>Voortgang bewaren of overzetten</summary>
+  <p class="note">Je voortgang staat op dit apparaat. Met deze code zet je hem over naar een ander apparaat of bewaar je een reservekopie.</p>
+  <div class="acts"><button class="btn" data-a="copy">Kopieer back-upcode</button></div>
+  <label class="note" for="bk" style="display:block;margin-top:8px">Code plakken om terug te zetten</label><textarea id="bk" rows="3"></textarea>
+  <div class="acts"><button class="btn" data-a="restore">Terugzetten</button><button class="btn no" data-a="reset">Voortgang ${esc(LANG[L].n)} wissen</button></div><p class="note" id="bk-msg"></p></details>`;
+}
+
+/* ---------- profielen ---------- */
+let newLang='de';
+function openProfiles(){
+  const list=Object.values(S.profiles);
+  const allW=WORDS;
+  $('#panel').innerHTML=`<h2 id="ovt">Wie oefent er?</h2>
+  ${list.map(p=>{const m=Object.values(p.cards).filter(c=>c.b>=3).length;return `<button class="prof ${p.id===S.active?'cur':''}" data-p="${p.id}"><span class="sw" style="background:${LANG[p.lang].c}">${p.lang.toUpperCase()}</span><span><b>${esc(p.name)}</b><span>${LANG[p.lang].n} · ${m} beheerst</span></span></button>`}).join('')||'<p class="note">Maak eerst een profiel. Iedereen in het gezin kan een eigen profiel hebben, met eigen voortgang.</p>'}
+  <h2 style="margin-top:18px;font-size:18px">Nieuw profiel</h2>
+  <label class="note" for="pn">Naam</label><input type="text" id="pn" maxlength="24" autocomplete="off">
+  <div class="langs" role="group" aria-label="Taal">${Object.entries(LANG).map(([k,v])=>`<button type="button" data-nl="${k}" aria-pressed="${k===newLang}">${v.n}</button>`).join('')}</div>
+  <div class="acts"><button class="btn main" data-a="mkprof">Maak profiel</button>${S.active?'<button class="btn" data-a="close">Sluiten</button>':''}</div>
+  <p class="note">Op de iPhone: open deze pagina in Safari, tik op de deelknop en kies "Zet op beginscherm". Dan staat Woordjes als app tussen je andere apps.</p>`;
+  $('#ov').classList.add('show');
+}
+function closeProfiles(){$('#ov').classList.remove('show')}
+
+/* ---------- gebeurtenissen ---------- */
+function answerTyped(v){const pa=promptAnswer();picked=v;last=check(v,pa.a,pa.alang);grade(last!=='bad');state='a';renderStage();renderSide()}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.say!==undefined){say(b.dataset.say,b.dataset.lang);return}
+  const p=P();
+  if(b.dataset.m){p.set.mode=b.dataset.m;save();if(state==='a'&&cur){next();if(b.dataset.m!=='lijst')return}if(b.dataset.m!=='lijst'&&!cur)startRound();else render();return}
+  if(b.dataset.cat){p.set.cat=b.dataset.cat;$('#cat').value=b.dataset.cat;save();if(p.set.mode==='lijst')render();else startRound();return}
+  if(b.dataset.k){const i=$('#ti');if(i){const s=i.selectionStart??i.value.length;i.value=i.value.slice(0,s)+b.dataset.k+i.value.slice(i.selectionEnd??s);i.focus();i.setSelectionRange(s+1,s+1)}return}
+  if(b.dataset.o!==undefined&&state==='q'){const pa=promptAnswer();picked=b.dataset.o;last=picked===pa.a[0]?'ok':'bad';grade(last==='ok');state='a';renderStage();renderSide();return}
+  if(b.dataset.p){S.active=b.dataset.p;save();closeProfiles();syncControls();startRound();return}
+  if(b.dataset.nl){newLang=b.dataset.nl;for(const x of document.querySelectorAll('[data-nl]'))x.setAttribute('aria-pressed',x.dataset.nl===newLang);return}
+  const a=b.dataset.a;if(!a)return;
+  if(a==='show'){state='a';renderStage()}
+  else if(a==='ok'||a==='bad'){grade(a==='ok');next()}
+  else if(a==='known'){grade(true,true);next()}
+  else if(a==='next'){next()}
+  else if(a==='giveup'){answerTyped('')}
+  else if(a==='again'){startRound()}
+  else if(a==='mkprof'){const n=$('#pn').value.trim();if(!n){$('#pn').focus();return}const np=blankProfile(n,newLang);S.profiles[np.id]=np;S.active=np.id;save();closeProfiles();syncControls();startRound()}
+  else if(a==='close'){closeProfiles()}
+  else if(a==='addown'){const t=$('#own-t').value.trim()||'Mijn woorden';const rows=$('#own-x').value.split('\n').map(l=>l.split('=')).filter(r=>r.length===2&&r[0].trim()&&r[1].trim());if(!rows.length){$('#own-msg').textContent='Geen regels gevonden met een = erin.';return}p.own=p.own||[];for(const [x,nl] of rows)p.own.push({t,x:x.split('/').map(s=>s.trim()),nl:nl.split('/').map(s=>s.trim())});save();p.set.cat='eigen:'+t;save();render();syncControls();const m=$('#own-msg');if(m)m.textContent=`${rows.length} woorden toegevoegd aan "${t}".`}
+  else if(a==='copy'){const code=btoa(unescape(encodeURIComponent(JSON.stringify(p))));navigator.clipboard.writeText(code).then(()=>{$('#bk-msg').textContent='Gekopieerd. Plak de code op het andere apparaat bij "Code plakken".'},()=>{$('#bk').value=code;$('#bk-msg').textContent='Kopiëren lukte niet automatisch: selecteer de code hierboven en kopieer hem zelf.'})}
+  else if(a==='restore'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#bk').value.trim()))));if(!o.cards||!LANG[o.lang])throw 0;S.profiles[o.id]=o;S.active=o.id;save();syncControls();render();$('#bk-msg').textContent=`Profiel "${o.name}" teruggezet.`}catch(err){$('#bk-msg').textContent='Deze code klopt niet. Kopieer hem opnieuw.'}}
+  else if(a==='reset'){if(b.dataset.sure){p.cards={};p.days={};save();cur=null;render()}else{b.dataset.sure='1';b.textContent='Zeker weten? Tik nogmaals'}}
+});
+$('#who').addEventListener('click',openProfiles);
+document.addEventListener('submit',e=>{if(e.target.id==='tf'){e.preventDefault();if(state==='q')answerTyped($('#ti').value)}});
+document.addEventListener('change',e=>{
+  const p=P();if(!p)return;
+  if(e.target.id==='cat'||e.target.id==='cat2'){p.set.cat=e.target.value;save();if(p.set.mode==='lijst')render();else startRound()}
+  if(e.target.id==='dir'){p.set.dir=e.target.value;save();startRound()}
+  if(e.target.id==='tempo'){p.set.tempo=e.target.value;save();startRound()}
+  if(e.target.id==='fx'){p.set.fx=e.target.value;save();renderStage()}
+  if(e.target.id==='snd'){p.set.snd=e.target.value==='1';save();if(p.set.snd)tone(SND.ok)}
+  if(e.target.id==='coach'){p.set.coach=e.target.value.trim()||'Nova';save()}
+});
+document.addEventListener('keydown',e=>{
+  if(!P()||$('#ov').classList.contains('show'))return;
+  const inField=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  const m=P().set.mode;
+  if(e.key==='Enter'&&state==='a'&&(m==='kies'||m==='typ')&&cur){e.preventDefault();next();return}
+  if(inField)return;
+  if(m==='kaart'&&cur){if(e.key===' '&&state==='q'){e.preventDefault();state='a';renderStage()}else if(state==='a'&&(e.key==='1'||e.key==='2')){grade(e.key==='2');next()}}
+  if(m==='kies'&&cur&&state==='q'&&/^[1-4]$/.test(e.key)){const b=document.querySelectorAll('.opt')[+e.key-1];if(b)b.click()}
+});
+function syncControls(){
+  const p=P();if(!p)return;
+  const themes=[...new Set(allWords().map(w=>w.t))];
+  $('#cat').innerHTML=[['all','Alles door elkaar'],['woorden','Alleen woorden'],['zinnen','Alleen zinnen'],...themes.map(k=>[k,themeName(k)])].map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');
+  $('#cat').value=p.set.cat;$('#dir').value=p.set.dir;$('#tempo').value=p.set.tempo;
+}
+
+/* ---------- start ---------- */
+if(innerWidth<=600)$('#setd').removeAttribute('open');
+if(S.active&&P()){syncControls();startRound()}else{document.documentElement.dataset.lang='de';$('#stage').innerHTML=`<div class="deck"><div class="card"><div class="lines empty"><div class="word">Welkom bij Woordjes</div><p class="note">Maak een profiel en kies je taal. Daarna kun je meteen beginnen.</p><button class="btn main" type="button" id="start">Profiel maken</button></div></div></div>`;$('#start').addEventListener('click',openProfiles);openProfiles()}
+if('serviceWorker' in navigator&&!/claude|anthropic/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
