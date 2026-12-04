@@ -67,6 +67,13 @@ select,input[type=text],textarea{font-size:16px;border:1.5px solid var(--line);b
 .btn.good{border-color:var(--ok);color:var(--ok)}
 .btn.no{border-color:var(--bad);color:var(--bad)}
 .btn small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.play{width:96px;height:96px;border-radius:50%;border:0;background:var(--acc);color:var(--on);display:grid;place-items:center;margin:8px auto}
+.play svg{width:40px;height:40px}
+.built{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;margin-top:14px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
+.tile{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:46px;padding:8px 14px;font-size:17px;font-weight:500;box-shadow:0 2px 0 var(--line)}
+.tile.used{visibility:hidden}
+.weakbtn{width:100%;margin:0 0 14px}
 .skip{display:block;margin:14px auto 0;border:0;background:transparent;color:var(--mut);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:8px 14px;font-size:15px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
 .opt{border:2px solid var(--line);background:var(--card);border-radius:14px;min-height:64px;padding:10px;font:700 18px/1.2 Outfit,sans-serif;text-align:center}
@@ -235,7 +242,7 @@ const THEMES={groet:'Begroeten en beleefd',getal:'Getallen',tijd:'Tijd en kalend
 const LANG={en:{n:'Engels',c:'#2346c8',tts:'en',sp:'en-GB'},de:{n:'Duits',c:'#c48e00',tts:'de',sp:'de-DE'},fr:{n:'Frans',c:'#d9332b',tts:'fr',sp:'fr-FR'}};
 const KEYS={de:['ä','ö','ü','ß'],fr:['é','è','ê','à','â','ç','ô','î','û','ù','ë','œ']};
 const INT=[0,1,3,7,21,60];
-const GOAL=20,KEY='woordjes-v2';
+const KEY='woordjes-v2';const goal=()=>+(P().set.goal||20);
 const WORDS=[];
 for(const block of WD)for(const l of block.trim().split('\n')){const p=l.split('|');if(p.length<5)continue;WORDS.push({id:'w'+WORDS.length,t:p[0],nl:p[1].split('/'),en:p[2].split('/'),de:p[3].split('/'),fr:p[4].split('/'),g:p[5]||''})}
 const $=s=>document.querySelector(s);
@@ -308,7 +315,7 @@ function react(ok,known){
   else{combo=0;mood='cheer';moodMsg=pick(CHEER_BAD);tone(SND.bad)}
   moodUntil=Date.now()+2200;clearTimeout(moodT);
   moodT=setTimeout(()=>{const c=document.querySelector('.coach'),b=document.querySelector('.bubble');if(c)c.classList.remove('happy','cheer');if(b)b.classList.remove('on')},2250);
-  const td=p.days[today()]||0;if(ok&&td===GOAL){setTimeout(()=>{toast('Dagdoel gehaald!',`${GOAL} keer geoefend vandaag`);tone(SND.level);burst(60,true)},500)}
+  const td=p.days[today()]||0;if(ok&&td===goal()){setTimeout(()=>{toast('Dagdoel gehaald!',`${goal()} keer geoefend vandaag`);tone(SND.level);burst(60,true)},500)}
 }
 function addXp(n){const p=P(),before=lvlOf(p.xp);p.xp=(p.xp||0)+n;const after=lvlOf(p.xp);if(after>before&&fxMode()!=='uit'){setTimeout(()=>{toast(`Level ${after}: ${LEVELS[after-1]}`,'Mooi zo, ga zo door');tone(SND.level);burst(70,true)},350)}}
 
@@ -360,23 +367,40 @@ async function say(text,lang){
 
 /* ---------- ronde ---------- */
 let kindNow='mc',advT=null,Q=[],qi=0,cur=null,state='q',round={ok:0,n:0,newDone:0,known:0},dirNow='to',picked=null,last=null,requeued=new Set();
+function startWeak(){
+  const list=allWords().filter(w=>{const c=card(w);return c&&c.bad>0}).sort((a,b)=>(card(b).bad-card(b).ok*.3)-(card(a).bad-card(a).ok*.3)).slice(0,12);
+  if(!list.length){toast('Nog geen moeilijke woorden','Woorden die je fout hebt komen hier vanzelf');return}
+  Q=shuffle(list);round={ok:0,n:Q.length,newDone:0,known:0,extra:true,weak:true};qi=0;requeued=new Set();next(true);
+}
+const weakCount=()=>allWords().filter(w=>{const c=card(w);return c&&c.bad>0}).length;
 function startRound(){
   const t=today(),p=pool();
   const due=p.filter(w=>{const c=card(w);return c&&c.due<=t}).sort((a,b)=>card(a).due<card(b).due?-1:1).slice(0,25);
   const fresh=p.filter(w=>!card(w)).slice(0,+P().set.tempo);
   Q=shuffle(due.concat(fresh));
-  round={ok:0,n:Q.length,newDone:0,known:0,extra:false};
+  round={ok:0,n:Q.length,newDone:0,known:0,extra:false,weak:false};
   if(!Q.length){const seen=p.filter(w=>card(w));if(seen.length){Q=shuffle(seen.slice()).slice(0,15);round.n=Q.length;round.extra=true}}
   qi=0;requeued=new Set();next(true);
 }
 // Moeilijkheid groeit per woord: eerst herkennen (meerkeuze taal → NL), dan omgekeerd (meerkeuze NL → taal), dan zelf typen.
-function kindFor(w){const b=level(w),zin=w.t.startsWith('zin'),mcOnly=P().set.lvl==='mc';if(b<=1)return {k:'mc',d:'from'};if(b===2||zin||mcOnly)return {k:'mc',d:b===2?'to':(Math.random()<.5?'to':'from')};return {k:'typ',d:'to'}}
+const canHear=()=>!!tts||'speechSynthesis' in window;
+function canBuild(w){const n=w[P().lang][0].split(' ').length;return n>=3&&n<=10}
+function kindFor(w){
+  const b=level(w),zin=w.t.startsWith('zin'),mcOnly=P().set.lvl==='mc',r=Math.random();
+  if(round.weak)return r<.5?{k:'mc',d:'to'}:{k:'mc',d:'from'};
+  if(b<=0)return {k:'mc',d:'from'};
+  if(b===1)return canHear()?{k:'hear',d:'from'}:{k:'mc',d:'from'};
+  if(zin)return b>=2&&canBuild(w)&&r<.7?{k:'build',d:'to'}:{k:'mc',d:'to'};
+  if(b===2)return {k:'mc',d:'to'};
+  if(canHear()&&r<.3)return {k:'hear',d:'from'};
+  return mcOnly?{k:'mc',d:'to'}:{k:'typ',d:'to'};
+}
 function next(first){
   if(!first)qi++;
   cur=Q[qi]||null;state='q';picked=null;last=null;
   if(!cur&&!first&&round.n&&fxMode()!=='uit'){tone(SND.round);burst(80,true);addXp(round.ok>=round.n*.8?30:15);save()}
   clearTimeout(advT);
-  if(cur){const k=kindFor(cur);kindNow=k.k;dirNow=k.d}
+  if(cur){delete cur._o;delete cur._b;delete cur._played;const k=kindFor(cur);kindNow=k.k;dirNow=k.d}
   render();
 }
 function grade(ok,known){
@@ -420,22 +444,28 @@ function renderStage(){
   const pa=promptAnswer(),isNew=!card(cur),L=LANG[p.lang].n;
   const done=Math.min(qi,round.n),pct=round.n?done/round.n*100:0;
   const qtxt=pa.q[0],long=qtxt.length>22;
-  const ask=kindNow==='typ'?`Typ in het ${L}`:dirNow==='from'?'Wat betekent dit?':`Hoe zeg je dit in het ${L}?`;
-  let body=`<div class="lab">${esc(ask)}</div><div class="word${long?' long':''}">${esc(qtxt)}</div>`;
-  if(pa.qlang!=='nl')body+=speakBtn(qtxt,pa.qlang);
+  const ask=kindNow==='typ'?`Typ in het ${L}`:kindNow==='hear'?'Luister: wat hoor je?':kindNow==='build'?`Bouw de zin in het ${L}`:dirNow==='from'?'Wat betekent dit?':`Hoe zeg je dit in het ${L}?`;
+  let body=`<div class="lab">${esc(ask)}</div>`;
+  if(kindNow==='hear'){body+=`<button class="play" type="button" data-say="${esc(qtxt)}" data-lang="${pa.qlang}" aria-label="Speel af">${SPK}</button>`;if(state==='a')body+=`<div class="word${long?' long':''}">${esc(qtxt)}</div>`}
+  else{body+=`<div class="word${long?' long':''}">${esc(qtxt)}</div>`;if(pa.qlang!=='nl')body+=speakBtn(qtxt,pa.qlang)}
   if(state==='a'){
     const okk=last!=='bad',g=gender(p.lang,cur,cur[p.lang][0]);
     const msg={ok:'Goed zo!',art:'Goed, maar let op het lidwoord',acc:'Goed, maar let op de schrijfwijze',bad:'Het goede antwoord is'}[last];
     body+=`<div class="fb ${okk?'ok':'bad'}">${msg}</div>`;
-    if(!okk||kindNow==='typ'||last!=='ok')body+=`<div class="ans">${esc(pa.a[0])}</div>${pa.a.length>1&&kindNow==='typ'?`<div class="alt">ook goed: ${esc(pa.a.slice(1).join(', '))}</div>`:''}`;
-    if(!okk&&picked&&kindNow==='typ')body+=`<div class="alt">Jij typte: ${esc(picked)}</div>`;
+    if(!okk||kindNow==='typ'||kindNow==='build'||last!=='ok')body+=`<div class="ans">${esc(pa.a[0])}</div>${pa.a.length>1&&kindNow==='typ'?`<div class="alt">ook goed: ${esc(pa.a.slice(1).join(', '))}</div>`:''}`;
+    if(!okk&&picked&&(kindNow==='typ'||kindNow==='build'))body+=`<div class="alt">Jij typte: ${esc(picked)}</div>`;
     if(g)body+=`<div class="tip">${esc(g)}</div>`;
     if(pa.alang!=='nl')body+=speakBtn(pa.a[0],pa.alang);
   }
   let below='';
-  if(kindNow==='mc'){
+  if(kindNow==='mc'||kindNow==='hear'){
     if(!cur._o||cur._o.d!==dirNow){const key=dirNow==='to'?p.lang:'nl';const same=shuffle(allWords().filter(w=>w.t===cur.t&&w.id!==cur.id&&w[key]));const any=shuffle(allWords().filter(w=>w.id!==cur.id&&w[key]&&!w.t.startsWith('zin')===!cur.t.startsWith('zin')));const seen=new Set([pa.a[0]]);const o=[pa.a[0]];for(const w of same.concat(any)){const x=w[key][0];if(!seen.has(x)){seen.add(x);o.push(x)}if(o.length===4)break}cur._o={d:dirNow,list:shuffle(o)}}
     below=`<div class="opts">${cur._o.list.map(o=>{let cls='';if(state==='a'){if(o===pa.a[0])cls='r';else if(o===picked)cls='w'}return `<button class="opt ${cls}" data-o="${esc(o)}" ${state==='a'?'disabled':''}>${esc(o)}</button>`}).join('')}</div>`;
+  }else if(kindNow==='build'){
+    if(!cur._b){const toks=cur[p.lang][0].split(' ');const others=shuffle(allWords().filter(w=>w.t.startsWith('zin')&&w.id!==cur.id).flatMap(w=>w[p.lang][0].split(' ')).filter(x=>!toks.includes(x))).slice(0,2);cur._b={tiles:shuffle(toks.concat(others)),sel:[]}}
+    const B=cur._b;
+    below=`<div class="built" aria-label="Jouw zin">${B.sel.map((ti,i)=>`<button class="tile" data-un="${i}" ${state==='a'?'disabled':''}>${esc(B.tiles[ti])}</button>`).join('')||'<span class="note">Tik de woorden in de goede volgorde</span>'}</div>`;
+    if(state==='q')below+=`<div class="pool">${B.tiles.map((t,i)=>`<button class="tile ${B.sel.includes(i)?'used':''}" data-ti="${i}" ${B.sel.includes(i)?'disabled':''}>${esc(t)}</button>`).join('')}</div><div class="acts"><button class="btn" data-a="giveup">Weet ik niet</button><button class="btn main" data-a="buildcheck" ${B.sel.length?'':'disabled'}>Check</button></div>`;
   }else if(state==='q'){
     const keys=pa.alang==='nl'?[]:KEYS[pa.alang]||[];
     below=`<form class="typ" id="tf"><input type="text" id="ti" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Jouw antwoord" aria-label="Jouw antwoord"><button class="btn main" type="submit">Check</button></form>${keys.length?`<div class="keys">${keys.map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}</div>`:''}<div class="acts"><button class="btn" data-a="giveup">Weet ik niet</button></div>`;
@@ -443,6 +473,7 @@ function renderStage(){
   if(state==='a')below+=`<div class="acts"><button class="btn main" data-a="next">Verder</button></div>`;
   else if(isNew)below+=`<button class="skip" data-a="known">Ken ik al, sla over</button>`;
   st.innerHTML=frame(body,pct,done)+below;
+  if(kindNow==='hear'&&state==='q'&&!cur._played){cur._played=1;say(qtxt,pa.qlang)}
   if(kindNow==='typ'&&state==='q'){const i=$('#ti');if(i&&matchMedia('(hover:hover)').matches)i.focus()}
 }
 function frame(body,pct,done){
@@ -453,28 +484,29 @@ function coachHtml(){if(styleOf()==='strak')return '';const on=mood&&Date.now()<
 function endView(){
   const p=P(),pl=pool(),left=pl.filter(w=>!card(w)).length;
   if(!round.n)return `<div class="deck"><div class="card"><div class="lines empty"><div class="word long">Alles van dit onderwerp is bijgewerkt</div><p class="note">Kies een ander onderwerp om verder te gaan.</p></div></div></div>`;
-  return `<div class="deck"><div class="card"><div class="lines empty"><div class="lab">Ronde klaar</div><div class="word">${round.ok} van ${round.n} goed</div><p class="note">${round.newDone?`${round.newDone} ${round.newDone===1?'woord':'woorden'} erbij in je lijst met beheerste woorden. `:''}${round.known?`${round.known} meteen weggezet als bekend. `:''}${left?`Nog ${left} nieuwe in dit onderwerp.`:'Dit onderwerp heb je helemaal gezien.'}</p></div></div></div><div class="acts"><button class="btn main" data-a="again">Volgende ronde</button></div>`;
+  return `<div class="deck"><div class="card"><div class="lines empty"><div class="lab">${round.weak?'Moeilijke woorden geoefend':'Ronde klaar'}</div><div class="word">${round.ok} van ${round.n} goed</div><p class="note">${round.newDone?`${round.newDone} ${round.newDone===1?'woord':'woorden'} erbij in je lijst met beheerste woorden. `:''}${round.known?`${round.known} meteen weggezet als bekend. `:''}${left?`Nog ${left} nieuwe in dit onderwerp.`:'Dit onderwerp heb je helemaal gezien.'}</p></div></div></div><div class="acts">${weakCount()?`<button class="btn" data-a="weak">Oefen moeilijke woorden (${weakCount()})</button>`:''}<button class="btn main" data-a="again">Volgende ronde</button></div>`;
 }
 function renderSide(){
   const p=P(),all=allWords(),t=today();
   const m=all.filter(mastered).length,learning=all.filter(w=>level(w)>=0&&level(w)<3).length;
   const due=all.filter(w=>{const c=card(w);return c&&c.due<=t}).length;
-  let streak=0;{const d=new Date();if(!p.days[ymd(d)])d.setDate(d.getDate()-1);while(p.days[ymd(d)]){streak++;d.setDate(d.getDate()-1)}}
+  let streak=0;{const d=new Date();if(!p.days[ymd(d)])d.setDate(d.getDate()-1);let since=0;for(let i=0;i<4000;i++){if(p.days[ymd(d)]){streak++;since++}else{const pr=new Date(d);pr.setDate(pr.getDate()-1);if(since>=6&&p.days[ymd(pr)])since=0;else break}d.setDate(d.getDate()-1)}}
   const td=p.days[t]||0;
   const themes=[...new Set(all.map(w=>w.t))];
   const groups=[['all','Alles'],['woorden','Alleen woorden'],['zinnen','Alleen zinnen']];
   const row=(key,name,list)=>{const n=list.length,a=list.filter(mastered).length,b=list.filter(w=>level(w)>=0&&level(w)<3).length;return `<button class="th ${p.set.cat===key?'on':''}" data-cat="${esc(key)}"><span>${esc(name)}</span><em>${a} / ${n}</em><span class="m2"><i class="a" style="width:${a/n*100}%"></i><i class="b" style="width:${b/n*100}%"></i></span></button>`};
   const lv=lvlOf(p.xp),xpIn=(p.xp||0)%150;
   $('#side').innerHTML=`<div class="lvl"><b class="n">${lv}</b><span><b>${esc(LEVELS[lv-1])}</b> · ${p.xp||0} punten</span><div class="meter" aria-label="Op weg naar het volgende level"><i style="width:${lv>=LEVELS.length?100:xpIn/150*100}%"></i></div></div><h2>Jouw ${esc(LANG[p.lang].n)}</h2><div class="big">${m}<small> van ${all.length} beheerst</small></div>
-  <div class="stats"><div><b>${td}</b><span>vandaag geoefend${td>=GOAL?' ✓':` (doel ${GOAL})`}</span></div><div><b>${streak}</b><span>${streak===1?'dag':'dagen'} op rij</span></div><div><b>${due}</b><span>te herhalen</span></div></div>
+  <div class="stats"><div><b>${td}</b><span>vandaag geoefend${td>=goal()?' ✓':` (doel ${goal()})`}</span></div><div><b>${streak}</b><span>${streak===1?'dag':'dagen'} op rij</span></div><div><b>${due}</b><span>te herhalen</span></div></div>
+  ${weakCount()?`<button class="btn weakbtn" data-a="weak">Oefen je moeilijke woorden (${weakCount()})</button>`:''}
   <div class="legend"><span><i style="background:var(--acc)"></i>beheerst</span><span><i style="background:color-mix(in srgb,var(--acc) 35%,transparent)"></i>aan het leren (${learning})</span></div>
   ${row('all','Alles door elkaar',all)}${row('woorden','Alleen woorden',all.filter(w=>!w.t.startsWith('zin')))}${row('zinnen','Alleen zinnen',all.filter(w=>w.t.startsWith('zin')))}
   <div style="height:10px"></div>${themes.map(k=>row(k,themeName(k),all.filter(w=>w.t===k))).join('')}
-  <div class="set"><label>Geluidjes<select id="snd"><option value="1">Aan</option><option value="0">Uit</option></select></label></div>
-  <p class="note">Beheerst betekent: drie keer goed op verschillende dagen, of "Ken ik al". Bekende woorden komen steeds later terug: na 1, 3, 7, 21 en 60 dagen.</p>`;
+  <div class="set"><label>Dagdoel<select id="goal"><option value="10">10 vragen per dag</option><option value="20">20 vragen per dag</option><option value="40">40 vragen per dag</option></select></label><label>Geluidjes<select id="snd"><option value="1">Aan</option><option value="0">Uit</option></select></label></div>
+  <p class="note">Beheerst betekent: drie keer goed op verschillende dagen, of "Ken ik al". Bekende woorden komen steeds later terug: na 1, 3, 7, 21 en 60 dagen. Eén dag overslaan per week breekt je reeks niet.</p>`;
   syncSideControls();
 }
-function syncSideControls(){const p=P(),f=$('#fx'),s=$('#snd'),st=$('#style');if(f)f.value=fxMode();if(s)s.value=soundOn()?'1':'0';if(st)st.value=styleOf()}
+function syncSideControls(){const p=P(),f=$('#fx'),s=$('#snd'),st=$('#style'),g=$('#goal');if(g)g.value=String(goal());if(f)f.value=fxMode();if(s)s.value=soundOn()?'1':'0';if(st)st.value=styleOf()}
 function listView(){
   const p=P(),L=p.lang,c=p.set.cat,list=pool();
   const lv=w=>{const l=level(w);return l<0?['','nieuw']:l<3?['l1','aan het leren']:['l3','beheerst']};
@@ -517,6 +549,8 @@ document.addEventListener('click',e=>{
   const p=P();
   if(b.dataset.m){p.set.mode=b.dataset.m;save();if(state==='a'&&cur){next();if(b.dataset.m!=='lijst')return}if(b.dataset.m!=='lijst'&&!cur)startRound();else render();return}
   if(b.dataset.cat){p.set.cat=b.dataset.cat;$('#cat').value=b.dataset.cat;save();if(p.set.mode==='lijst')render();else startRound();return}
+  if(b.dataset.ti!==undefined&&state==='q'){cur._b.sel.push(+b.dataset.ti);renderStage();return}
+  if(b.dataset.un!==undefined&&state==='q'){cur._b.sel.splice(+b.dataset.un,1);renderStage();return}
   if(b.dataset.k){const i=$('#ti');if(i){const s=i.selectionStart??i.value.length;i.value=i.value.slice(0,s)+b.dataset.k+i.value.slice(i.selectionEnd??s);i.focus();i.setSelectionRange(s+1,s+1)}return}
   if(b.dataset.o!==undefined&&state==='q'){const pa=promptAnswer();picked=b.dataset.o;last=picked===pa.a[0]?'ok':'bad';grade(last==='ok');state='a';renderStage();renderSide();if(last==='ok')advT=setTimeout(()=>next(),1100);return}
   if(b.dataset.p){S.active=b.dataset.p;save();closeProfiles();syncControls();startRound();return}
@@ -528,6 +562,8 @@ document.addEventListener('click',e=>{
   else if(a==='next'){next()}
   else if(a==='giveup'){answerTyped('')}
   else if(a==='again'){startRound()}
+  else if(a==='weak'){if(p.set.mode!=='oef'){p.set.mode='oef';save()}startWeak()}
+  else if(a==='buildcheck'){const B=cur._b,pa=promptAnswer(),v=B.sel.map(i=>B.tiles[i]).join(' ');picked=v;last=check(v,pa.a,pa.alang);if(last==='acc')last='ok';grade(last!=='bad');state='a';renderStage();renderSide();if(last==='ok')advT=setTimeout(()=>next(),1500)}
   else if(a==='mkprof'){const n=$('#pn').value.trim();if(!n){$('#pn').focus();return}const np=blankProfile(n,newLang);S.profiles[np.id]=np;S.active=np.id;save();closeProfiles();syncControls();startRound()}
   else if(a==='close'){closeProfiles()}
   else if(a==='addown'){const t=$('#own-t').value.trim()||'Mijn woorden';const rows=$('#own-x').value.split('\n').map(l=>l.split('=')).filter(r=>r.length===2&&r[0].trim()&&r[1].trim());if(!rows.length){$('#own-msg').textContent='Geen regels gevonden met een = erin.';return}p.own=p.own||[];for(const [x,nl] of rows)p.own.push({t,x:x.split('/').map(s=>s.trim()),nl:nl.split('/').map(s=>s.trim())});save();p.set.cat='eigen:'+t;save();render();syncControls();const m=$('#own-msg');if(m)m.textContent=`${rows.length} woorden toegevoegd aan "${t}".`}
@@ -541,6 +577,7 @@ document.addEventListener('change',e=>{
   const p=P();if(!p)return;
   if(e.target.id==='cat'||e.target.id==='cat2'){p.set.cat=e.target.value;save();if(p.set.mode==='lijst')render();else startRound()}
   if(e.target.id==='lvl'){p.set.lvl=e.target.value;save();startRound()}
+  if(e.target.id==='goal'){p.set.goal=e.target.value;save();renderSide()}
   if(e.target.id==='tempo'){p.set.tempo=e.target.value;save();startRound()}
   if(e.target.id==='fx'){p.set.fx=e.target.value;save();renderStage()}
   if(e.target.id==='style'){p.set.style=e.target.value;save();render()}
@@ -553,7 +590,7 @@ document.addEventListener('keydown',e=>{
   const m=P().set.mode;
   if(e.key==='Enter'&&state==='a'&&m==='oef'&&cur){e.preventDefault();next();return}
   if(inField)return;
-  if(m==='oef'&&kindNow==='mc'&&cur&&state==='q'&&/^[1-4]$/.test(e.key)){const b=document.querySelectorAll('.opt')[+e.key-1];if(b)b.click()}
+  if(m==='oef'&&(kindNow==='mc'||kindNow==='hear')&&cur&&state==='q'&&/^[1-4]$/.test(e.key)){const b=document.querySelectorAll('.opt')[+e.key-1];if(b)b.click()}
 });
 function syncControls(){
   const p=P();if(!p)return;
